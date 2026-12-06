@@ -149,3 +149,20 @@ Mermaid diagrams render on GitHub, GitLab, and in VS Code (with a Mermaid previe
 ## Version notes
 
 Examples target **modern, supported Node.js (v20 LTS and v22 LTS+)**, ES modules by default, and **Express 5** where Express is used. Version-specific behavior (for example, Node 11 microtask ordering, Node 15 unhandled-rejection crashes, `require(esm)` in Node 22.12+/20.19+, `import.meta.dirname` in 20.11+) is called out in the relevant answers.
+
+## PDF editions
+
+Three typeset PDFs, one per level, are in [`pdf/`](pdf/): [`basic.pdf`](pdf/basic.pdf), [`intermediate.pdf`](pdf/intermediate.pdf) and [`advanced.pdf`](pdf/advanced.pdf). Each has a cover, a linked table of contents, bookmarks, syntax-highlighted code and rendered Mermaid diagrams.
+
+They are generated from the Markdown files, so regenerate them after editing a question:
+
+```bash
+npm install            # once
+npm run pdf:setup      # once: downloads Playwright's Chromium
+npm run pdf            # build all three PDFs, then verify them against the Markdown
+```
+
+- `npm run pdf:build -- basic` builds a single level. `npm run pdf:verify` re-checks existing PDFs.
+- Pipeline: markdown-it → Shiki (code) → Mermaid rendered to SVG in Chromium → HTML + print CSS → Playwright/Chromium PDF. Sources live in [`tools/pdf/`](tools/pdf/); intermediate files go to `.pdf-build/` (git-ignored).
+- To use an installed Google Chrome instead of Playwright's Chromium, set `PDF_BROWSER_CHANNEL=chrome`.
+- Visual review helpers: `node tools/pdf/preview-pages.mjs pdf/basic.pdf <outDir> 1-5` renders pages to PNG, and `node tools/pdf/contact-sheet.mjs pdf/basic.pdf <outDir>` tiles all pages into thumbnails.
